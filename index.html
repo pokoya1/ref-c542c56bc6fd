@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポーンちゃん VRM + 2D表情 プロトタイプ</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.176.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.176.0/examples/jsm/",
+    "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.4.2/lib/three-vrm.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <h1>ポーンちゃん <span>VRM + 2D表情 プロトタイプ</span></h1>
+  <p id="status" role="status">読み込み中…</p>
+</header>
+
+<main>
+  <section id="stage-wrap">
+    <div id="stage" aria-label="3D表示領域（ドラッグで回転、ホイールでズーム、右ドラッグでパン）"></div>
+    <div id="camera-bar">
+      <button type="button" data-camera="full" aria-pressed="true">全身</button>
+      <button type="button" data-camera="bust" aria-pressed="false">バストアップ</button>
+      <button type="button" data-camera="face" aria-pressed="false">顔アップ</button>
+      <button type="button" id="camera-front">正面に戻す</button>
+    </div>
+    <p id="drop-hint">.vrm ファイルをここにドロップしても差し替えできます</p>
+  </section>
+
+  <aside id="panel">
+    <nav id="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="body" aria-selected="true">体の動き</button>
+      <button type="button" role="tab" data-tab="face" aria-selected="false">表情</button>
+      <button type="button" role="tab" data-tab="files" aria-selected="false">ファイル・調整</button>
+    </nav>
+
+    <section class="tab-page" data-page="body">
+      <label class="switch-row">
+        <span>ランダム自動再生（体）</span>
+        <input type="checkbox" id="random-body">
+      </label>
+      <p class="note">ONの間、呼吸のゆらぎ＋数秒ごとに安全な可動域内でポーズを自動生成します。スライダーを触ると手動に戻ります。</p>
+
+      <h2>プリセットポーズ</h2>
+      <div class="btn-grid" id="pose-presets"></div>
+
+      <h2>部位スライダー</h2>
+      <div id="sliders"></div>
+      <button type="button" id="pose-reset" class="wide">ポーズをリセット</button>
+    </section>
+
+    <section class="tab-page" data-page="face" hidden>
+      <label class="switch-row">
+        <span>2D表情レイヤー</span>
+        <input type="checkbox" id="face-on" checked>
+      </label>
+      <label class="switch-row">
+        <span>ランダム自動再生（表情）</span>
+        <input type="checkbox" id="random-face">
+      </label>
+      <label class="switch-row">
+        <span>自動瞬き</span>
+        <input type="checkbox" id="auto-blink" checked>
+      </label>
+      <p class="note">ランダムONで、瞬き・表情切り替え・口パクを体の動きと連動して自動再生します。</p>
+
+      <h2>表情（任意指定）</h2>
+      <div class="btn-grid" id="expression-buttons"></div>
+
+      <h2>テスト</h2>
+      <div class="btn-grid">
+        <button type="button" id="blink-once">瞬き</button>
+        <button type="button" id="talk-test">口パクテスト（3秒）</button>
+      </div>
+    </section>
+
+    <section class="tab-page" data-page="files" hidden>
+      <h2>ファイル読込</h2>
+      <label class="file-btn">
+        VRMファイルを選ぶ（.vrm）
+        <input type="file" id="vrm-file" accept=".vrm,model/gltf-binary" hidden>
+      </label>
+      <label class="file-btn">
+        表情画像を選ぶ（複数可 PNG/WebP/JPG）
+        <input type="file" id="face-files" accept="image/png,image/webp,image/jpeg" multiple hidden>
+      </label>
+      <p class="note">
+        表情画像はファイル名から自動認識します（例: <code>eye_open</code> / <code>eye_closed</code> /
+        <code>mouth_open</code> / <code>mouth_closed</code> は目・口パーツとして差し替え、
+        <code>smile</code>・<code>surprise</code>・<code>normal</code> などその他は顔全体の表情としてボタン化）。
+        ローカルで直接開いて自動読込に失敗した場合は、ここから手動で選んでください。
+      </p>
+      <p class="note" id="model-info">モデル未読込</p>
+
+      <h2>顔レイヤー位置調整</h2>
+      <div id="face-adjust"></div>
+      <button type="button" id="face-adjust-reset" class="wide">顔位置をリセット</button>
+
+      <h2>表示</h2>
+      <div id="display-adjust"></div>
+    </section>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
